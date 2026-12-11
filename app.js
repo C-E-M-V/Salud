@@ -973,6 +973,8 @@
         e.currentTarget.classList.toggle("on"); sugerir(); listo(); });
       $("#sig").onclick = () => {
         c.texto = (c.texto || "").trim();
+        const hits = c.texto ? Object.entries(CLAVES).filter(([id, re]) => re.test(norm(c.texto)) && PROTO[id] && (!PROTO[id].soloSexo || PROTO[id].soloSexo === sexo)).map(([id]) => id) : [];
+        if (hits.length && (!c.sintomas.length || (c.sintomas.length === 1 && c.sintomas[0] === "otro"))) { c.sintomas = hits; toast("Por lo que escribiste: " + hits.map(id => PROTO[id].nombre).join(", ")); }
         if (!c.sintomas.length && c.texto) c.sintomas.push("otro"); if (c.sintomas.some(id => PROTO[id].tipo === "urgencias")) return resultado(); paso2(); };
     });
   }
