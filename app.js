@@ -128,7 +128,7 @@
       if (r === "nose") { dudas.push(a.t); sube("consulta", "No estás seguro de: " + a.t + " (si empeora, ve a urgencias)"); } });
     sel.forEach(p => (p.alarmas || []).forEach((a, i) => { const r = ((c.esp || {})[p.id] || {})[i];
       if (r === "si") { alarmas.push(a.t); sube(a.n, p.nombre + ": " + a.t); (a.excluye || []).forEach(m => { bloqueo[m] = (bloqueo[m] || []).concat(a.t); }); }
-      if (r === "nose") { dudas.push(a.t); sube(a.n === "avisar" ? "avisar" : "consulta", p.nombre + " — no estás seguro de: " + a.t); (a.excluye || []).forEach(m => { bloqueo[m] = (bloqueo[m] || []).concat("no estás seguro de: " + a.t); }); } }));
+      if (r === "nose") { dudas.push(a.t); sube(a.n === "urgencias" ? "consulta" : "avisar", p.nombre + " — no estás seguro de: " + a.t); (a.excluye || []).forEach(m => { bloqueo[m] = (bloqueo[m] || []).concat("no estás seguro de: " + a.t); }); } }));
     sel.forEach(p => (p.avisarCar || []).forEach(a => { if (((c.caract || {})[p.id] || []).includes(a.car)) sube("avisar", p.nombre + ": " + a.t); }));
     if (c.sintomas.includes("diarrea") && c.sintomas.includes("nausea")) sube("avisar", "Diarrea con vómito: hay más riesgo de deshidratación; toma suero en sorbos y vigila que orines");
     if (temp != null && !isNaN(temp)) {
@@ -183,10 +183,11 @@
       const cen = (fiebre ? 1 : 0) + (c.exudado === "si" ? 1 : 0) + (c.ganglios === "si" ? 1 : 0) + (c.sintomas.includes("tos") ? 0 : 1);
       c.centorScore = cen;
       if (cen >= 3) sube("consulta", "Dolor de garganta con criterios de Centor " + cen + "/4: posible infección por estreptococo, necesita valoración");
-      if (c.exudado === "nose" || c.ganglios === "nose") sube("consulta", "No se pudo completar la escala de Centor");
+      if (c.exudado === "nose" || c.ganglios === "nose") sube("avisar", "No se pudo completar la escala de Centor: si en 2–3 días no mejora o ves puntos de pus en las anginas, avísale al Dr.");
     }
-    if (c.sintomas.length >= 5) sube("consulta", "Muchos síntomas a la vez (" + c.sintomas.length + "): mejor que te valore el Dr.");
-    if ((c.sintomas.includes("fiebre") || (temp != null && temp >= 38)) && c.sintomas.includes("cuerpo")) sube("consulta", "Fiebre con dolor de cuerpo: posible dengue, necesita valoración (BH con plaquetas)");
+    if (c.sintomas.length >= 6) sube("avisar", "Muchos síntomas a la vez (" + c.sintomas.length + "): si no mejoras en 2–3 días, avísale al Dr.");
+    if ((c.sintomas.includes("fiebre") || (temp != null && temp >= 38)) && c.sintomas.includes("cuerpo")) { sube("avisar", "Fiebre con dolor de cuerpo: casi siempre es gripa, pero si hay moscos en tu zona puede ser dengue. Usa solo paracetamol; avísale al Dr. si dura más de 2 días, hay dolor detrás de los ojos, manchitas rojas, sangrado o dolor fuerte de panza");
+      ["ibuprofeno", "naproxeno", "clonixinato"].forEach(m => { bloqueo[m] = (bloqueo[m] || []).concat("fiebre con dolor de cuerpo: mientras no se descarte dengue, nada de antiinflamatorios (OMS)"); }); }
     if (c.sintomas.includes("colico") && (c.sintomas.includes("fiebre") || (temp && temp >= 38))) sube("consulta", "Dolor abdominal con fiebre");
 
     const ctx = { dengue: c.sintomas.includes("fiebre") || (temp != null && temp >= 38), cruda: c.sintomas.includes("cruda"), estomago: c.sintomas.includes("agruras") || (c.sintomas.includes("cruda") && (c.sintomas.includes("nausea") || ((c.caract || {}).cruda || []).includes("Náusea"))) };
@@ -922,7 +923,7 @@
   // ───────────────────────── Consulta ─────────────────────────
   const CLAVES = {
     garganta: /garganta|tragar|anginas|amigdal/, resfriado: /moco|congest|nariz tapada|gripa|gripe|estornud|resfri|escurre|escurrimiento|rinitis/, tos: /\btos\b|tosiendo|toso|flema/,
-    fiebre: /fiebre|calentura|temperatura/, cefalea: /cabeza|jaqueca|migran/, cuerpo: /cuerpo|muscul|mialg|adolorid/,
+    fiebre: /fiebre|calentura|temperatura/, cefalea: /cabeza|jaqueca|migran/, cuerpo: /cuerpo|muscul|mialg|adolorid|malestar general|cortad[oa]/,
     lumbalgia: /espalda|lumb|cintura|cadera/, diarrea: /diarrea|suelto|chorro|evacu/, nausea: /nausea|vomit|asco|devolv|guacar/,
     agruras: /agrura|acidez|indigest|reflujo|ardor (en|de)l? (estomago|pecho)|boca del estomago/, estrenimiento: /estren|no (puedo )?(ir al bano|evacuo|hago del)/,
     colico: /colico|retortij|panza|barriga|abdom|estomago/, alergia: /alergi|comezon (de|en) (la )?nariz|ojos? (rojos|llorosos)/, ronchas: /roncha|urticaria|comezon (en|de) (la )?piel/,

@@ -205,3 +205,11 @@ Antes de que la familia use la app, revisa en **Revisión del Dr. Eduardo** (o e
 ## 16. v12 — Perfil de trasplante renal (2026-12-11)
 
 Nuevo módulo `trasplante.js` (genérico, sin datos de nadie): "Mis medicamentos y horarios" en todos los perfiles; panel de trasplante con revisor de interacciones (CNI/mTOR/MPA/AZA), buscador "¿Puedo darle…?", guía qué sí/qué no por síntoma, cuidados de largo plazo (KDIGO, PTDM 2024, AST IDCOP 2019, IWGDF 2023) y PDF para el Dr. Nueva comorbilidad "pie diabético". Fuentes, tabla de interacciones e incertidumbres en **REVISION_TRASPLANTE.md**. Todo pendiente de revisión del Dr.
+
+## 17. Más flexible (2026-12-10, a petición del Dr.)
+
+- Texto libre sin botones: si se reconocen síntomas, se usan (antes caía en "Otro síntoma" → consulta).
+- "No sé" en un signo de alarma de nivel consulta → **avisar** (se muestra el plan y se recomienda avisar). "No sé" en uno de urgencias sigue → consulta.
+- Centor incompleto → avisar. Muchos síntomas: umbral de 5 a 6 y ahora solo avisar.
+- Fiebre + dolor de cuerpo: antes consulta (posible dengue); ahora **avisar**, con AINEs tachados y solo paracetamol mientras no se descarte dengue (OMS).
+- Siguen igual: fiebre ≥ 39.5 °C, duración mayor a la del protocolo, comorbilidades, trasplante, embarazo, menores, fragilidad.
