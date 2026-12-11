@@ -516,12 +516,12 @@
       <section class="fam abuelita" style="--fc:${f.color}">
         <h2>💐 ${esc(f.nombre)}</h2>
         <div class="people">${f.miembros.map(m => { const tiene = !!leer(K.persona(m.id));
-          return `<button class="person esp" data-p="${m.id}"><span class="av">👵</span><span class="nm">${esc(m.titulo || m.nombre)}<small>${esc(m.nombre)}</small></span><span class="st ${tiene ? "ok" : "new"}">${tiene ? "🔒 Con PIN" : "✨ Crear mi PIN"}</span></button>`; }).join("")}</div>
+          return `<button class="person esp" data-p="${m.id}"><span class="av">👵</span><span class="nm">${esc(m.titulo || m.nombre)}<small>${esc(m.nombre)}</small></span><span class="st ${tiene ? "ok" : "new"}">${tiene ? "🔒 Con PIN" : "Sin perfil en este celular"}</span></button>`; }).join("")}</div>
       </section>` : `
       <section class="fam" style="--fc:${f.color}">
         <h2>${esc(f.nombre)}</h2>
         <div class="people">${f.miembros.map(m => { const tiene = !!leer(K.persona(m.id));
-          return `<button class="person" data-p="${m.id}"><span class="av">${iniciales(m.nombre)}</span><span class="nm">${esc(m.nombre)}</span><span class="st ${tiene ? "ok" : "new"}">${tiene ? "🔒 Con PIN" : "✨ Crear mi PIN"}</span></button>`; }).join("")}</div>
+          return `<button class="person" data-p="${m.id}"><span class="av">${iniciales(m.nombre)}</span><span class="nm">${esc(m.nombre)}</span><span class="st ${tiene ? "ok" : "new"}">${tiene ? "🔒 Con PIN" : "Sin perfil en este celular"}</span></button>`; }).join("")}</div>
       </section>`).join("");
     view(`
       <div class="hero">
@@ -662,7 +662,7 @@
   function crearPIN(id) {
     const per = PERSONAS[id];
     setTimeout(() => { const r = $("#restaurar"); if (r) r.onclick = () => restaurar(id); }, 0);
-    teclado("Crear mi PIN", `Hola, <b>${esc(per.nombre.split(" ")[0])}</b>. Elige un PIN de 4 dígitos que solo tú sepas.`, (p1) => {
+    teclado("Crear mi PIN", `Hola, <b>${esc(per.nombre.split(" ")[0])}</b>. Elige un PIN de 4 dígitos que solo tú sepas.<br><small>⚠️ Crea tu perfil solo en <b>tu propio celular</b>. Cada celular guarda sus propios perfiles: si ${esc(per.nombre.split(" ")[0])} ya lo creó en el suyo, aquí aparece vacío y no se puede ver ni cambiar desde aquí.</small>`, (p1) => {
       teclado("Confirmar PIN", "Escríbelo otra vez", async (p2, err) => {
         if (p1 !== p2) { toast("Los PIN no coinciden. Inténtalo de nuevo."); return crearPIN(id); }
         $("#pinErr").textContent = "Guardando…";

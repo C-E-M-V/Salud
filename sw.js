@@ -1,5 +1,5 @@
 // Salud en Familia: guarda la app para que abra sin internet
-const V = 'salud-familia-v22';
+const V = 'salud-familia-v23';
 const CORE = ['./', 'index.html', 'app.js', 'protocolos.js', 'trasplante.js', 'jspdf.umd.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'aprobaciones.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(x => new Request(x, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('salud-familia-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
