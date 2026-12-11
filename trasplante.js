@@ -1,0 +1,271 @@
+/* Salud en Familia — Módulo de trasplante renal y revisor de interacciones.
+   Genérico: no contiene datos de ninguna persona. Todo lo personal sale del perfil guardado en el celular.
+   Todo pendiente de revisión del Dr. Eduardo M. Fuentes en R (abajo) y en REVISION_TRASPLANTE.md. */
+window.SEF_TX = (() => {
+  // ───────── Referencias ─────────
+  const R = {
+    kdigo09: "KDIGO – Clinical Practice Guideline for the Care of Kidney Transplant Recipients, Am J Transplant (doi:10.1111/j.1600-6143.2009.02834.x), 2009",
+    kdigoBP: "KDIGO 2021 – Blood Pressure in CKD (incluye receptores de trasplante), Kidney Int (doi:10.1016/j.kint.2020.11.003)",
+    kdigoLip: "KDIGO 2013 – Lipid Management in CKD (synopsis Ann Intern Med, doi:10.7326/M13-2453)",
+    ptdm: "Sharif A et al. – International consensus on post-transplantation diabetes mellitus, Nephrol Dial Transplant (doi:10.1093/ndt/gfad258), 2024",
+    sglt2: "SGLT2i y GLP-1RA en trasplante renal: revisión sistemática y metaanálisis, Transplantation (doi:10.1097/TP.0000000000005496), 2025 (observacional)",
+    vac: "AST IDCOP – Vaccination of SOT candidates and recipients, Clin Transplant (doi:10.1111/ctr.13563), 2019",
+    rzv: "ACIP – Recombinant zoster vaccine in immunocompromised adults ≥19 y, MMWR (doi:10.15585/mmwr.mm7103a2), 2022",
+    safe: "AST IDCOP – Strategies for safe living after SOT, Clin Transplant (doi:10.1111/ctr.13519), 2019",
+    resp: "AST IDCOP – RNA respiratory viral infections in SOT, Clin Transplant (doi:10.1111/ctr.13511), 2019",
+    piel: "Delphi – Initial skin cancer screening for SOT recipients, Transpl Int (doi:10.1111/tri.13520), 2019",
+    nicot: "ONTRANS – Nicotinamide for skin-cancer chemoprevention in transplant recipients, N Engl J Med (doi:10.1056/NEJMoa2203086), 2023: sin beneficio",
+    iwgdf: "IWGDF 2023 – Practical guidelines on diabetes-related foot disease, Diabetes Metab Res Rev (doi:10.1002/dmrr.3657)",
+    aineTx: "Cohorte VA – NSAID prescriptions and AKI in kidney transplant recipients, Transplantation (doi:10.1097/TP.0000000000002689), 2019",
+    aineCni: "CNI + AINE: cambios en función renal, J Clin Pharmacol (doi:10.1002/jcph.1264), 2018",
+    tacHerb: "Interacciones de tacrolimus con suplementos, hierbas y alimentos, Pharmaceutics (doi:10.3390/pharmaceutics14102154), 2022",
+    tacDiarrea: "Hochleitner BW – Increased tacrolimus levels during diarrhea, Transpl Int (doi:10.1007/s001470100331), 2001",
+    ppi: "Wedemeyer RS – PK drug interaction profiles of PPIs, Drug Saf (doi:10.1007/s40264-014-0144-0), 2014",
+    ppiMpa: "IBP y ácido micofenólico: metaanálisis, Ther Drug Monit (doi:10.1097/FTD.0000000000000947), 2022",
+    paxlovid: "Nirmatrelvir/ritonavir y tacrolimus supraterapéutico en SOT, Open Forum Infect Dis (doi:10.1093/ofid/ofac238), 2022",
+    azaAlo: "Febuxostat/alopurinol con tiopurinas: FAERS, Pharmacotherapy (doi:10.1002/phar.2362), 2020",
+    azaAloCaso: "Pancitopenia por alopurinol + azatioprina en trasplantado, Eur Heart J Case Rep (doi:10.1093/ehjcr/ytaa326), 2020",
+    fluco: "Toxicidad por tacrolimus tras fluconazol en trasplante renal, BMJ Case Rep (doi:10.1136/bcr-2021-242917), 2021",
+    estatCsa: "Mathis AS – Drug-related dyslipidemia after renal transplantation (estatinas y ciclosporina), Am J Health Syst Pharm, 2004 (PMID 15061429)",
+    doac: "DOAC y CNI en trasplante, Expert Rev Clin Pharmacol (doi:10.1080/17512433.2019.1637733), 2019",
+    ptdmRev: "Post-Transplantation Diabetes Mellitus (revisión), Diabetes Ther (doi:10.1007/s13300-020-00790-5), 2020",
+    ficha: "Fichas técnicas (FDA/EMA) de tacrolimus, ciclosporina, micofenolato, azatioprina, sirolimus/everolimus y del fármaco acompañante"
+  };
+
+  // ───────── Catálogo de fármacos (palabras clave para reconocer lo que escriban) ─────────
+  // t = etiquetas de interacción; med = id del grupo de "Medicamentos que tomas" del perfil (para las reglas generales)
+  const F = [
+    // Inmunosupresores
+    { id: "tacrolimus", n: "Tacrolimus", g: "Inmunosupresor", k: ["tacrol", "prograf", "advagraf", "envarsus", "framebin"], t: ["cni", "estrecho", "qt"], med: "inmunosupresor" },
+    { id: "ciclosporina", n: "Ciclosporina", g: "Inmunosupresor", k: ["ciclospor", "cyclospor", "sandimmun", "neoral"], t: ["cni", "estrecho", "pgp_inh"], med: "inmunosupresor" },
+    { id: "micofenolato", n: "Micofenolato (mofetilo o sódico)", g: "Inmunosupresor", k: ["micofenol", "mycophenol", "cellcept", "myfortic", "mmf"], t: ["mpa", "mielo"], med: "inmunosupresor" },
+    { id: "azatioprina", n: "Azatioprina", g: "Inmunosupresor", k: ["azatiopr", "imuran"], t: ["aza", "mielo"], med: "inmunosupresor" },
+    { id: "sirolimus", n: "Sirolimus", g: "Inmunosupresor", k: ["sirolim", "rapamune"], t: ["mtor", "estrecho"], med: "inmunosupresor" },
+    { id: "everolimus", n: "Everolimus", g: "Inmunosupresor", k: ["everolim", "certican", "zortress"], t: ["mtor", "estrecho"], med: "inmunosupresor" },
+    { id: "prednisona", n: "Prednisona / esteroide", g: "Inmunosupresor", k: ["predniso", "metilpredn", "deflazac", "meticorten", "dexametas"], t: ["esteroide"], med: "corticoide" },
+    // Cardiovascular
+    { id: "amlodipino", n: "Amlodipino / nifedipino", g: "Presión", k: ["amlodip", "nifedip", "felodip", "norvas"], t: ["ccb_dhp"] },
+    { id: "diltiazem", n: "Diltiazem / verapamilo", g: "Presión/corazón", k: ["diltiaz", "verapam"], t: ["inh3a4_mod", "pgp_inh"] },
+    { id: "ieca", n: "IECA (enalapril, captopril, lisinopril…)", g: "Presión", k: ["enalapril", "captopril", "lisinopril", "ramipril", "perindopril"], t: ["hiperK", "raas", "ieca"], med: "ieca_ara" },
+    { id: "ara2", n: "ARA-II (losartán, telmisartán…)", g: "Presión", k: ["losart", "valsart", "telmisart", "irbesart", "candesart", "olmesart", "sacubitril"], t: ["hiperK", "raas"], med: "ieca_ara" },
+    { id: "espironolactona", n: "Espironolactona / eplerenona", g: "Diurético", k: ["espironol", "eplerenon", "aldactone"], t: ["hiperK"], med: "diuretico" },
+    { id: "furosemida", n: "Furosemida / diurético de asa", g: "Diurético", k: ["furosem", "bumetan", "torasem", "lasix"], t: ["diuretico"], med: "diuretico" },
+    { id: "tiazida", n: "Tiazida (hidroclorotiazida, clortalidona)", g: "Diurético", k: ["hidroclorot", "clortalid", "indapam"], t: ["diuretico"], med: "diuretico" },
+    { id: "betabloq", n: "Betabloqueador (metoprolol, carvedilol…)", g: "Corazón", k: ["metoprol", "carvedil", "bisoprol", "atenol", "propranol", "nebivol"], t: [] },
+    { id: "aspirina", n: "Aspirina (dosis baja)", g: "Antiagregante", k: ["aspirina", "ecotrin", "acido acetilsalicilico", "ácido acetilsalicílico"], t: ["antiagregante"], med: "aspirina" },
+    { id: "clopidogrel", n: "Clopidogrel / prasugrel / ticagrelor", g: "Antiagregante", k: ["clopidog", "plavix", "prasugr", "ticagrel", "brilinta"], t: ["antiagregante", "clopi"], med: "clopidogrel" },
+    { id: "anticoag_avk", n: "Warfarina / acenocumarol", g: "Anticoagulante", k: ["warfarin", "acenocum", "sintrom"], t: ["anticoag"], med: "anticoag" },
+    { id: "doac", n: "Apixabán / rivaroxabán / dabigatrán", g: "Anticoagulante", k: ["apixab", "eliquis", "rivaroxab", "xarelto", "dabigat", "pradaxa", "edoxab"], t: ["anticoag", "doac"], med: "anticoag" },
+    { id: "simvastatina", n: "Simvastatina / lovastatina", g: "Colesterol", k: ["simvast", "lovast"], t: ["estatina", "estatina_3a4"], med: "estatina" },
+    { id: "atorvastatina", n: "Atorvastatina", g: "Colesterol", k: ["atorvast", "lipitor"], t: ["estatina", "estatina_atorva"], med: "estatina" },
+    { id: "rosuvastatina", n: "Rosuvastatina", g: "Colesterol", k: ["rosuvast", "crestor"], t: ["estatina", "estatina_rosu"], med: "estatina" },
+    { id: "pravastatina", n: "Pravastatina / fluvastatina / pitavastatina", g: "Colesterol", k: ["pravast", "fluvast", "pitavast"], t: ["estatina", "estatina_bajo"], med: "estatina" },
+    { id: "ezetimiba", n: "Ezetimiba", g: "Colesterol", k: ["ezetim"], t: ["ezetimiba"] },
+    { id: "nitrato", n: "Nitratos (isosorbide, nitroglicerina)", g: "Corazón", k: ["isosorb", "nitroglic", "nitrato"], t: ["nitrato"] },
+    { id: "amiodarona", n: "Amiodarona", g: "Corazón", k: ["amiodar", "cordaron"], t: ["inh3a4_mod", "pgp_inh", "qt"] },
+    { id: "digoxina", n: "Digoxina", g: "Corazón", k: ["digoxin", "lanoxin"], t: ["digoxina"] },
+    // Diabetes
+    { id: "metformina", n: "Metformina", g: "Diabetes", k: ["metform", "dabex", "glucophage"], t: ["metformina", "dm"], med: "diabetes" },
+    { id: "insulina", n: "Insulina", g: "Diabetes", k: ["insulin", "glargin", "lantus", "toujeo", "degludec", "tresiba", "detemir", "lispro", "humalog", "aspart", "novorapid", "nph"], t: ["hipoglu", "dm"], med: "diabetes" },
+    { id: "sulfonilurea", n: "Glibenclamida / glimepirida / gliclazida", g: "Diabetes", k: ["glibencl", "glimepir", "glicla", "glipiz"], t: ["hipoglu", "dm"], med: "diabetes" },
+    { id: "idpp4", n: "Sitagliptina / linagliptina (iDPP-4)", g: "Diabetes", k: ["sitaglip", "linaglip", "vildaglip", "saxaglip", "alogliptin", "janumet", "trayenta", "galvus"], t: ["dm"], med: "diabetes" },
+    { id: "isglt2", n: "Empagliflozina / dapagliflozina (iSGLT2)", g: "Diabetes", k: ["empaglif", "dapaglif", "canaglif", "jardiance", "forxiga", "xigduo", "synjardy"], t: ["sglt2", "dm"], med: "diabetes" },
+    { id: "glp1", n: "Semaglutida / dulaglutida / liraglutida / tirzepatida", g: "Diabetes", k: ["semaglut", "ozempic", "rybelsus", "dulaglut", "trulicity", "liraglut", "victoza", "tirzepat", "mounjaro"], t: ["glp1", "dm"], med: "diabetes" },
+    { id: "pioglitazona", n: "Pioglitazona", g: "Diabetes", k: ["pioglit"], t: ["dm"], med: "diabetes" },
+    // Otros crónicos frecuentes en trasplante
+    { id: "alopurinol", n: "Alopurinol", g: "Ácido úrico", k: ["alopurin", "zyloprim"], t: ["xo"] },
+    { id: "febuxostat", n: "Febuxostat", g: "Ácido úrico", k: ["febuxost", "adenuric", "feburic"], t: ["xo"] },
+    { id: "colchicina", n: "Colchicina", g: "Gota", k: ["colchic"], t: ["colchicina"] },
+    { id: "omeprazol", n: "Omeprazol / esomeprazol / lansoprazol", g: "Estómago", k: ["omepraz", "esomepraz", "lansopraz", "nexium"], t: ["ibp", "ibp_2c19"] },
+    { id: "pantoprazol", n: "Pantoprazol / rabeprazol", g: "Estómago", k: ["pantopraz", "rabepraz"], t: ["ibp"] },
+    { id: "famotidina", n: "Famotidina", g: "Estómago", k: ["famotid", "ranitid"], t: [] },
+    { id: "tmpsmx", n: "Trimetoprim-sulfametoxazol (Bactrim)", g: "Antibiótico/profilaxis", k: ["trimetop", "bactrim", "sulfametox", "septrin"], t: ["hiperK", "creat_falsa"] },
+    { id: "valganciclovir", n: "Valganciclovir / ganciclovir", g: "Antiviral", k: ["valganc", "gancic", "valcyte"], t: ["mielo"] },
+    { id: "levotiroxina", n: "Levotiroxina", g: "Tiroides", k: ["levotirox", "eutirox", "synthroid"], t: [], med: "levotiroxina" },
+    { id: "calcio", n: "Calcio / quelantes de fósforo (sevelamer, carbonato)", g: "Hueso/fósforo", k: ["sevelam", "renvela", "carbonato de calcio", "calcium", "caltrate", "quelante"], t: ["quelante"] },
+    { id: "hierro", n: "Hierro oral", g: "Anemia", k: ["hierro", "sulfato ferroso", "ferroso", "fumarato ferroso"], t: ["quelante"] },
+    { id: "potasio", n: "Suplemento de potasio", g: "Electrolitos", k: ["cloruro de potasio", "kcl", "k-dur"], t: ["hiperK"] },
+    { id: "isrs", n: "Antidepresivo ISRS/IRSN", g: "Ánimo", k: ["sertral", "fluoxet", "escitalop", "citalop", "paroxet", "venlafax", "duloxet"], t: ["serotonina", "qt_leve"], med: "isrs" },
+    { id: "tamsulosina", n: "Tamsulosina", g: "Próstata", k: ["tamsulos", "secotex"], t: [] },
+    { id: "gabapentina", n: "Gabapentina / pregabalina", g: "Neuropatía", k: ["gabapent", "pregabal", "lyrica"], t: ["renal_ajuste"] },
+    { id: "sildenafil", n: "Sildenafil / tadalafil", g: "Otros", k: ["sildenaf", "viagra", "tadalaf", "cialis"], t: ["pde5"] },
+    // Medicamentos que podrían darle (para revisar ANTES de indicar)
+    { id: "paracetamol", n: "Paracetamol", g: "Dolor/fiebre", k: ["paracetam", "tempra", "tylenol", "acetaminof"], t: [], cand: true },
+    { id: "aine", n: "AINE oral (ibuprofeno, naproxeno, diclofenaco, ketorolaco, celecoxib, clonixinato)", g: "Dolor", k: ["ibupro", "naprox", "diclof", "ketorol", "celecox", "meloxic", "clonixin", "dorixina", "advil", "flanax", "indomet", "nimesul"], t: ["aine", "nefrotox"], cand: true },
+    { id: "metamizol", n: "Metamizol", g: "Dolor/fiebre", k: ["metamiz", "dipiron", "neo-melubrina"], t: ["metamizol"], cand: true },
+    { id: "tramadol", n: "Tramadol", g: "Dolor", k: ["tramad"], t: ["serotonina", "renal_ajuste"], cand: true },
+    { id: "claritromicina", n: "Claritromicina / eritromicina", g: "Antibiótico", k: ["claritro", "eritromic", "klaricid"], t: ["inh3a4_fuerte", "qt"], cand: true },
+    { id: "azitromicina", n: "Azitromicina", g: "Antibiótico", k: ["azitro"], t: ["qt"], cand: true },
+    { id: "fluoroquinolona", n: "Ciprofloxacino / levofloxacino / moxifloxacino", g: "Antibiótico", k: ["ciproflo", "levoflo", "moxiflo"], t: ["qt", "fq"], cand: true },
+    { id: "betalactamico", n: "Amoxicilina, amoxi-clavulánico, cefalexina, cefuroxima", g: "Antibiótico", k: ["amoxic", "clavul", "cefalex", "cefurox", "cefadrox", "penicil", "dicloxac"], t: ["seguro_cni"], cand: true },
+    { id: "nitrofurantoina", n: "Nitrofurantoína / fosfomicina", g: "Antibiótico (orina)", k: ["nitrofur", "macrodantin", "fosfomic", "monurol"], t: ["renal_ajuste"], cand: true },
+    { id: "doxiciclina", n: "Doxiciclina", g: "Antibiótico", k: ["doxicic", "vibramic"], t: [], cand: true },
+    { id: "metronidazol", n: "Metronidazol", g: "Antibiótico", k: ["metronid", "flagyl"], t: ["inh_debil"], cand: true },
+    { id: "rifampicina", n: "Rifampicina / rifabutina", g: "Antibiótico", k: ["rifamp", "rifabut"], t: ["inductor"], cand: true },
+    { id: "aminoglucosido", n: "Aminoglucósidos / vancomicina IV", g: "Antibiótico", k: ["gentamic", "amikac", "vancomic", "tobramic iv"], t: ["nefrotox"], cand: true },
+    { id: "fluconazol", n: "Fluconazol", g: "Antimicótico", k: ["fluconaz"], t: ["inh3a4_mod", "qt"], cand: true },
+    { id: "azol_fuerte", n: "Itraconazol / voriconazol / posaconazol / ketoconazol", g: "Antimicótico", k: ["itracon", "voricon", "posacon", "ketocon"], t: ["inh3a4_fuerte", "qt"], cand: true },
+    { id: "antimicotico_topico", n: "Antimicóticos tópicos (clotrimazol, terbinafina crema, nistatina oral)", g: "Antimicótico", k: ["clotrim", "nistatin", "miconaz crema", "terbinaf crema"], t: ["seguro_cni"], cand: true },
+    { id: "paxlovid", n: "Nirmatrelvir/ritonavir (Paxlovid)", g: "COVID", k: ["paxlovid", "nirmatrel", "ritonav"], t: ["inh3a4_fuerte"], cand: true },
+    { id: "molnupiravir", n: "Molnupiravir / remdesivir", g: "COVID", k: ["molnupir", "remdesiv"], t: ["seguro_cni"], cand: true },
+    { id: "oseltamivir", n: "Oseltamivir", g: "Influenza", k: ["oseltam", "tamiflu"], t: ["renal_ajuste"], cand: true },
+    { id: "valaciclovir", n: "Aciclovir / valaciclovir / famciclovir", g: "Herpes", k: ["aciclov", "valacic", "famcicl"], t: ["renal_ajuste"], cand: true },
+    { id: "loperamida", n: "Loperamida", g: "Diarrea", k: ["loperam", "imodium"], t: [], cand: true },
+    { id: "bismuto", n: "Subsalicilato de bismuto (Pepto)", g: "Diarrea", k: ["bismut", "pepto"], t: ["salicilato"], cand: true },
+    { id: "metoclopramida", n: "Metoclopramida", g: "Náusea", k: ["metoclop", "primperan"], t: ["metoclo"], cand: true },
+    { id: "ondansetron", n: "Ondansetrón", g: "Náusea", k: ["ondans", "zofran"], t: ["qt"], cand: true },
+    { id: "domperidona", n: "Domperidona", g: "Náusea", k: ["domperid", "motilium"], t: ["qt"], cand: true },
+    { id: "antiacido", n: "Antiácido de aluminio/magnesio", g: "Estómago", k: ["melox", "riopan", "hidroxido de alum", "magnesio"], t: ["quelante"], cand: true },
+    { id: "peg", n: "Polietilenglicol 3350", g: "Estreñimiento", k: ["polietil", "macrogol", "contumax", "movicol"], t: ["seguro_cni"], cand: true },
+    { id: "enema_fosfato", n: "Enema o laxante de fosfato / magnesio", g: "Estreñimiento", k: ["fleet", "fosfato sodic", "leche de magnesia", "citrato de magnes"], t: ["nefrotox_fosfato"], cand: true },
+    { id: "antihist2", n: "Loratadina / fexofenadina / cetirizina", g: "Alergia", k: ["loratad", "fexofen", "cetiriz", "allegra", "clarityne", "desloratad"], t: ["seguro_cni"], cand: true },
+    { id: "antihist1", n: "Clorfenamina / difenhidramina (sedantes)", g: "Alergia/sueño", k: ["clorfenam", "difenhid", "benadryl", "dimenhid"], t: ["anticolinergico"], cand: true },
+    { id: "descongestionante", n: "Pseudoefedrina / fenilefrina oral (antigripales)", g: "Gripa", k: ["pseudoefed", "fenilefr", "antigripal", "desenfriolito", "tabcin", "next"], t: ["simpatico"], cand: true },
+    { id: "oximetazolina", n: "Oximetazolina nasal (máx. 3 días)", g: "Gripa", k: ["oximetaz", "afrin"], t: ["simpatico_local"], cand: true },
+    { id: "melatonina", n: "Melatonina", g: "Sueño", k: ["melaton"], t: ["controvertido"], cand: true },
+    { id: "carbamazepina", n: "Carbamazepina / fenitoína / fenobarbital", g: "Neurología", k: ["carbamaz", "fenitoi", "fenobarb", "oxcarbaz"], t: ["inductor"], cand: true },
+    { id: "contraste", n: "Medio de contraste yodado (tomografía)", g: "Estudios", k: ["contraste", "tomografia contrastada"], t: ["nefrotox"], cand: true },
+    { id: "vacuna_viva", n: "Vacuna de virus vivos (SRP, varicela, fiebre amarilla, Zostavax, BCG, dengue Qdenga, influenza nasal)", g: "Vacunas", k: ["vacuna viva", "srp", "triple viral", "varicela", "fiebre amarilla", "zostavax", "qdenga", "bcg"], t: ["viva"], cand: true },
+    // Alimentos / hierbas
+    { id: "toronja", n: "Toronja / pomelo / granada (jugo o fruta)", g: "Alimento", k: ["toronja", "pomelo", "granada", "grapefruit"], t: ["inh3a4_mod"], cand: true },
+    { id: "hierba_sanjuan", n: "Hierba de San Juan (hipérico)", g: "Hierba", k: ["san juan", "hiperic", "hypericum"], t: ["inductor"], cand: true },
+    { id: "hierbas_otras", n: "Cúrcuma, jengibre en cápsulas, ginseng, equinácea, té verde concentrado, moringa", g: "Hierba", k: ["curcum", "jengibre en capsul", "ginseng", "equinac", "echinac", "moringa", "te verde"], t: ["controvertido", "inmunoestim"], cand: true },
+    { id: "cbd", n: "Cannabis / CBD", g: "Otros", k: ["cbd", "cannab", "marihuana"], t: ["inh3a4_mod"], cand: true }
+  ];
+  const BYID = Object.fromEntries(F.map(f => [f.id, f]));
+
+  // ───────── Reglas de interacción (a y b: "tag:x" o id; sev: grave | moderada | vigilar) ─────────
+  const I = [
+    { a: "tag:estrecho", b: "tag:inh3a4_fuerte", sev: "grave", ef: "Sube MUCHO el nivel de tacrolimus/ciclosporina/sirolimus/everolimus → nefrotoxicidad, temblor, convulsiones, QT largo.", hacer: "Evitar. Si es indispensable, solo con el equipo de trasplante: ajustar/suspender dosis y medir niveles en 2–3 días. Alternativas: azitromicina (en vez de claritromicina), remdesivir o molnupiravir (en vez de Paxlovid), equinocandina (en vez de azol).", ref: ["ficha", "paxlovid"] },
+    { a: "tag:estrecho", b: "tag:inh3a4_mod", sev: "grave", ef: "Sube el nivel del inmunosupresor (fluconazol, diltiazem/verapamilo, amiodarona, toronja, CBD).", hacer: "Evitar si hay alternativa. Si se usa: medir nivel en 3–5 días y ajustar con su nefrólogo. Toronja/pomelo/granada: prohibidos siempre.", ref: ["ficha", "fluco", "tacHerb"] },
+    { a: "tag:estrecho", b: "tag:inductor", sev: "grave", ef: "BAJA el nivel del inmunosupresor → riesgo de rechazo.", hacer: "Evitar (rifampicina, carbamazepina, fenitoína, fenobarbital, hierba de San Juan). Si es indispensable: el equipo de trasplante ajusta dosis con niveles seriados.", ref: ["ficha", "tacHerb"] },
+    { a: "tag:estrecho", b: "tag:inh_debil", sev: "vigilar", ef: "Metronidazol puede subir el nivel de tacrolimus/ciclosporina (reportes de casos).", hacer: "Usar el curso más corto; medir nivel si dura más de 5–7 días.", ref: ["ficha"] },
+    { a: "tag:estrecho", b: "tag:ccb_dhp", sev: "vigilar", ef: "Amlodipino/nifedipino suben poco el tacrolimus (más en metabolizadores CYP3A5 no expresores).", hacer: "Combinación habitual y aceptada; solo medir nivel al iniciar o cambiar dosis.", ref: ["ficha", "kdigoBP"] },
+    { a: "tag:estrecho", b: "tag:ibp_2c19", sev: "vigilar", ef: "Omeprazol/esomeprazol/lansoprazol pueden subir el tacrolimus (CYP2C19/3A4).", hacer: "Preferir pantoprazol o rabeprazol si se necesita IBP.", ref: ["ppi"] },
+    { a: "tag:cni", b: "tag:nefrotox", sev: "grave", ef: "Nefrotoxicidad sumada con el inhibidor de calcineurina: lesión renal aguda del injerto.", hacer: "Evitar AINEs orales (cohorte VA: dosis alta OR 2.8 de LRA; uso crónico OR 3.3). Contraste/aminoglucósidos: solo si es necesario, con hidratación y creatinina de control.", ref: ["aineTx", "aineCni", "kdigo09"] },
+    { a: "tag:cni", b: "tag:hiperK", sev: "moderada", ef: "Los CNI retienen potasio; sumado a IECA/ARA, espironolactona, TMP-SMX o potasio → hiperpotasemia.", hacer: "Medir potasio y creatinina 1–2 semanas después de iniciar o subir dosis.", ref: ["ficha", "kdigoBP"] },
+    { a: "tag:cni", b: "tag:qt", sev: "moderada", ef: "QT prolongado sumado (tacrolimus + macrólidos, quinolonas, ondansetrón, domperidona, azoles, amiodarona).", hacer: "Evitar combinar varios; si es necesario, ECG y potasio/magnesio normales.", ref: ["ficha"] },
+    { a: "tag:cni", b: "tag:metoclo", sev: "vigilar", ef: "Metoclopramida acelera el vaciamiento gástrico y puede subir el nivel de ciclosporina/tacrolimus.", hacer: "Curso corto (≤5 días) y vigilar.", ref: ["ficha"] },
+    { a: "ciclosporina", b: "tag:estatina_3a4", sev: "grave", ef: "Ciclosporina + simvastatina/lovastatina → miopatía y rabdomiólisis.", hacer: "CONTRAINDICADO. Cambiar a pravastatina/fluvastatina, o atorvastatina ≤10 mg / rosuvastatina ≤5 mg.", ref: ["estatCsa", "kdigoLip", "ficha"] },
+    { a: "ciclosporina", b: "tag:estatina_atorva", sev: "moderada", ef: "Ciclosporina sube mucho la atorvastatina.", hacer: "No pasar de 10 mg al día de atorvastatina.", ref: ["estatCsa", "ficha"] },
+    { a: "ciclosporina", b: "tag:estatina_rosu", sev: "moderada", ef: "Ciclosporina sube ~7 veces la rosuvastatina.", hacer: "No pasar de 5 mg al día de rosuvastatina.", ref: ["ficha"] },
+    { a: "ciclosporina", b: "tag:ezetimiba", sev: "vigilar", ef: "Ciclosporina sube la ezetimiba y viceversa.", hacer: "Vigilar niveles de ciclosporina y síntomas musculares.", ref: ["ficha"] },
+    { a: "tacrolimus", b: "tag:estatina_3a4", sev: "vigilar", ef: "Tacrolimus interactúa poco con estatinas, pero simvastatina/lovastatina dependen de CYP3A4.", hacer: "Preferir atorvastatina, rosuvastatina o pravastatina; vigilar dolor muscular.", ref: ["kdigoLip", "ficha"] },
+    { a: "tag:inh3a4_fuerte", b: "tag:estatina_3a4", sev: "grave", ef: "Inhibidor fuerte de CYP3A4 + simvastatina/lovastatina → rabdomiólisis.", hacer: "Suspender la estatina durante el antibiótico/antimicótico.", ref: ["ficha"] },
+    { a: "tag:inh3a4_mod", b: "tag:estatina_3a4", sev: "moderada", ef: "Diltiazem/verapamilo/amiodarona suben la simvastatina.", hacer: "Simvastatina máx. 10–20 mg o cambiar de estatina.", ref: ["ficha"] },
+    { a: "tag:cni", b: "tag:colchicina", sev: "grave", ef: "CNI (sobre todo ciclosporina, inhibidor de P-gp) sube la colchicina → neuromiopatía y mielotoxicidad; peor con función renal baja.", hacer: "Evitar; si se usa, dosis mínima (p. ej. 0.5 mg cada 2–3 días) y por pocos días. Para crisis de gota en trasplantado: esteroide corto suele ser más seguro.", ref: ["ficha"] },
+    { a: "tag:aza", b: "tag:xo", sev: "grave", ef: "Azatioprina + alopurinol/febuxostat → aplasia medular (pancitopenia grave).", hacer: "Febuxostat: CONTRAINDICADO. Alopurinol: solo si el equipo baja la azatioprina a 25–33% con BH semanal; mejor cambiar azatioprina por micofenolato.", ref: ["azaAlo", "azaAloCaso", "ficha"] },
+    { a: "tag:mpa", b: "tag:quelante", sev: "moderada", ef: "Antiácidos de aluminio/magnesio, calcio, sevelamer y hierro bajan la absorción del micofenolato.", hacer: "Separar al menos 2 horas (micofenolato primero).", ref: ["ficha"] },
+    { a: "tag:mpa", b: "tag:ibp", sev: "vigilar", ef: "IBP bajan el pico de micofenolato MOFETILO (no del sódico) sin cambio demostrado en rechazo.", hacer: "Aceptable; si hay dudas de rechazo, preferir micofenolato sódico.", ref: ["ppiMpa"] },
+    { a: "tag:mielo", b: "tag:mielo", sev: "moderada", ef: "Mielosupresión sumada (micofenolato/azatioprina + valganciclovir).", hacer: "BH cada 1–2 semanas mientras se combinan.", ref: ["ficha"] },
+    { a: "tag:mtor", b: "tag:ieca", sev: "moderada", ef: "Sirolimus/everolimus + IECA → angioedema.", hacer: "Advertir al paciente; preferir ARA-II si se necesita bloqueo RAAS.", ref: ["ficha"] },
+    { a: "tag:esteroide", b: "tag:aine", sev: "grave", ef: "Esteroide + AINE → úlcera y sangrado digestivo.", hacer: "Evitar el AINE.", ref: ["ficha"] },
+    { a: "tag:esteroide", b: "tag:fq", sev: "moderada", ef: "Esteroide + quinolona → rotura de tendón de Aquiles (más en >60 años y trasplantados).", hacer: "Preferir otro antibiótico; si no, advertir dolor de talón.", ref: ["ficha"] },
+    { a: "tag:esteroide", b: "tag:dm", sev: "vigilar", ef: "El esteroide sube la glucosa: puede requerir más insulina/hipoglucemiante.", hacer: "Glucometrías más frecuentes al subir el esteroide.", ref: ["ptdm"] },
+    { a: "tag:antiagregante", b: "tag:aine", sev: "grave", ef: "Antiagregante + AINE → sangrado digestivo; el ibuprofeno además bloquea el efecto cardioprotector de la aspirina.", hacer: "Evitar el AINE; usar paracetamol.", ref: ["ficha"] },
+    { a: "tag:anticoag", b: "tag:aine", sev: "grave", ef: "Anticoagulante + AINE → sangrado.", hacer: "Evitar el AINE.", ref: ["ficha"] },
+    { a: "tag:doac", b: "tag:cni", sev: "moderada", ef: "CNI (P-gp/CYP3A4) puede subir apixabán/rivaroxabán/dabigatrán; evidencia limitada.", hacer: "Preferir apixabán; vigilar sangrado y función renal. Decisión con su cardiólogo/nefrólogo.", ref: ["doac"] },
+    { a: "tag:clopi", b: "tag:ibp_2c19", sev: "moderada", ef: "Omeprazol/esomeprazol bajan el efecto del clopidogrel.", hacer: "Usar pantoprazol.", ref: ["ppi"] },
+    { a: "tag:pde5", b: "tag:nitrato", sev: "grave", ef: "Sildenafil/tadalafil + nitratos → hipotensión grave.", hacer: "CONTRAINDICADO.", ref: ["ficha"] },
+    { a: "tag:serotonina", b: "tag:serotonina", sev: "moderada", ef: "Riesgo de síndrome serotoninérgico (tramadol + ISRS).", hacer: "Evitar la combinación.", ref: ["ficha"] },
+    { a: "tag:sglt2", b: "tag:diuretico", sev: "vigilar", ef: "iSGLT2 + diurético → depleción de volumen (riesgo de LRA del injerto).", hacer: "Ajustar diurético; suspender el iSGLT2 si hay diarrea, vómito o no come (\"días de enfermedad\").", ref: ["ptdm", "sglt2"] },
+    { a: "tag:viva", b: "tag:estrecho", sev: "grave", ef: "Vacuna de virus vivos en inmunosuprimido → infección por la vacuna.", hacer: "CONTRAINDICADA. Usar vacunas inactivadas o recombinantes (Shingrix, no Zostavax).", ref: ["vac", "rzv"] },
+    { a: "tag:viva", b: "tag:mpa", sev: "grave", ef: "Vacuna viva con inmunosupresor.", hacer: "CONTRAINDICADA.", ref: ["vac"] },
+    { a: "tag:viva", b: "tag:aza", sev: "grave", ef: "Vacuna viva con inmunosupresor.", hacer: "CONTRAINDICADA.", ref: ["vac"] },
+    { a: "tag:viva", b: "tag:esteroide", sev: "moderada", ef: "Vacuna viva con esteroide (≥20 mg/día por ≥2 semanas es contraindicación).", hacer: "No aplicar sin valoración.", ref: ["vac"] },
+    { a: "tag:metformina", b: "tag:contraste_x", sev: "vigilar", ef: "", hacer: "", ref: [] },
+    { a: "tag:inmunoestim", b: "tag:estrecho", sev: "moderada", ef: "Equinácea/ginseng/moringa: inmunoestimulantes o con efecto incierto sobre niveles; cúrcuma y jengibre en cápsulas pueden subir tacrolimus.", hacer: "Evitar todo suplemento o \"producto natural\" sin consultarlo (AST 2019).", ref: ["tacHerb", "safe"] },
+    { a: "melatonina", b: "tacrolimus", sev: "vigilar", ef: "La interacción de melatonina con tacrolimus es controvertida (datos contradictorios).", hacer: "Si se usa, dosis baja y vigilar nivel; no hay evidencia sólida en ningún sentido.", ref: ["tacHerb"] },
+    { a: "tag:creat_falsa", b: "tag:cni", sev: "vigilar", ef: "TMP-SMX sube la creatinina sin dañar el riñón (bloquea su secreción) y sube el potasio.", hacer: "Interpretar con cuidado la creatinina; medir potasio.", ref: ["ficha"] },
+    { a: "tag:nefrotox_fosfato", b: "tag:cni", sev: "grave", ef: "Enemas/laxantes de fosfato o magnesio → nefropatía por fosfato / hipermagnesemia con función renal reducida.", hacer: "Evitar; usar polietilenglicol, senósidos o lactulosa.", ref: ["kdigo09", "ficha"] },
+    { a: "tag:simpatico", b: "tag:estrecho", sev: "moderada", ef: "Pseudoefedrina/fenilefrina oral suben la presión y el pulso (cardiopatía isquémica, HTA); la fenilefrina oral además no funciona.", hacer: "Evitar antigripales con descongestionante. Usar lavado nasal; oximetazolina nasal máx. 3 días si no hay cardiopatía activa.", ref: ["kdigoBP", "ficha"] },
+    { a: "tag:metamizol", b: "tag:mielo", sev: "moderada", ef: "Metamizol puede causar agranulocitosis; sumado a micofenolato/azatioprina/valganciclovir.", hacer: "Solo dosis única o curso muy corto; preferir paracetamol.", ref: ["ficha"] },
+    { a: "tag:anticolinergico", b: "tag:estrecho", sev: "vigilar", ef: "Antihistamínicos sedantes en mayores: confusión, caídas, retención urinaria (Beers).", hacer: "Preferir loratadina/fexofenadina.", ref: ["ficha"] },
+    { a: "tag:salicilato", b: "tag:antiagregante", sev: "moderada", ef: "Bismuto (salicilato) suma efecto de aspirina; con anticoagulante/antiagregante → sangrado.", hacer: "Evitar; usar loperamida si no hay fiebre ni sangre (y avisar: la diarrea sube el tacrolimus).", ref: ["ficha", "tacDiarrea"] },
+    { a: "tag:salicilato", b: "tag:anticoag", sev: "grave", ef: "Salicilato + anticoagulante → sangrado.", hacer: "Evitar.", ref: ["ficha"] },
+    { a: "tag:renal_ajuste", b: "tag:estrecho", sev: "vigilar", ef: "Se elimina por riñón: ajustar dosis a la TFG del injerto (aciclovir/valaciclovir, oseltamivir, gabapentina, nitrofurantoína, tramadol).", hacer: "Calcular dosis con la creatinina más reciente. Nitrofurantoína solo si TFG ≥30.", ref: ["ficha"] },
+    { a: "tag:seguro_cni", b: "tag:estrecho", sev: "ok", ef: "Sin interacción relevante conocida con el inmunosupresor.", hacer: "Opción preferida dentro de su grupo (ajustar dosis a función renal si aplica).", ref: ["ficha"] }
+  ].filter(r => r.ef);
+
+  const has = (f, sel) => sel.startsWith("tag:") ? f.t.includes(sel.slice(4)) : f.id === sel;
+  function interacciones(ids) {
+    const fs = [...new Set(ids)].map(id => BYID[id]).filter(Boolean), out = [], vistos = new Set();
+    for (let i = 0; i < fs.length; i++) for (let j = 0; j < fs.length; j++) { if (i === j) continue;
+      const x = fs[i], y = fs[j];
+      I.forEach((r, ri) => { if (has(x, r.a) && has(y, r.b)) { const key = ri + "|" + [x.id, y.id].sort().join("|"); if (vistos.has(key)) return; vistos.add(key); out.push({ ...r, x: x.id, y: y.id, xn: x.n, yn: y.n }); } }); }
+    const ord = { grave: 0, moderada: 1, vigilar: 2, ok: 3 };
+    return out.sort((a, b) => ord[a.sev] - ord[b.sev]);
+  }
+  function detectar(txt) { const t = String(txt || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    return F.find(f => f.k.some(k => t.includes(k.normalize("NFD").replace(/[̀-ͯ]/g, "")))) || null; }
+
+  // ───────── Qué sí / qué no por síntoma (trasplantado renal) ─────────
+  // nivel: si = preferido · prec = con precaución/solo si el Dr. lo indica · no = evitar
+  const GUIA = [
+    { id: "dolor", t: "Dolor o fiebre", proto: ["cefalea", "cuerpo", "lumbalgia", "cuello", "tobillo", "dismenorrea", "garganta", "fiebre"],
+      si: ["Paracetamol: hasta 3 g al día en adulto (2 g si hay hígado enfermo, alcohol o peso bajo)."], prec: ["Metamizol: dosis única o curso muy corto (agranulocitosis, suma con micofenolato/azatioprina).", "Tramadol: dosis ajustada a la función renal; no con ISRS.", "Diclofenaco en gel en área pequeña: absorción baja, pero sin datos en trasplante (que el Dr. decida)."],
+      no: ["AINEs orales (ibuprofeno, naproxeno, diclofenaco, ketorolaco, celecoxib, clonixinato): lesión renal del injerto, hiperpotasemia y sangrado con antiagregantes.", "Fiebre ≥38 °C en trasplantado: NO tratarla en casa → urgencias (riesgo de infección grave)."],
+      ref: ["aineTx", "aineCni", "kdigo09", "resp"] },
+    { id: "gripa", t: "Gripa, tos, moco", proto: ["resfriado", "tos", "ivrs", "sinusitis", "garganta", "ronquera"],
+      si: ["Lavados nasales con solución salina.", "Paracetamol para malestar.", "Miel con moderación por la diabetes; pastillas sin azúcar.", "Loratadina o fexofenadina si hay componente alérgico.", "Prueba de influenza/COVID temprano: en trasplantado se trata con antiviral (oseltamivir ajustado a TFG; COVID: remdesivir o molnupiravir)."],
+      prec: ["Oximetazolina nasal máx. 3 días (no si hay angina o HTA descontrolada).", "Benzonatato para tos seca nocturna (sin interacciones conocidas con CNI; evidencia de eficacia débil)."],
+      no: ["Antigripales con pseudoefedrina/fenilefrina (presión, corazón; la fenilefrina oral no sirve).", "Paxlovid sin el equipo de trasplante (sube el tacrolimus a niveles tóxicos).", "Claritromicina/eritromicina (suben el inmunosupresor): si se necesita macrólido, azitromicina.", "Productos \"naturales\" para las defensas (equinácea, etc.)."],
+      ref: ["resp", "paxlovid", "ficha", "safe"] },
+    { id: "diarrea", t: "Diarrea", proto: ["diarrea", "colico"],
+      si: ["Suero oral desde la primera evacuación.", "AVISAR al Dr. el mismo día: la diarrea SUBE el nivel de tacrolimus (toxicidad renal) y también puede ser efecto del micofenolato o una infección (C. difficile, CMV, norovirus).", "Si toma iSGLT2, metformina o diurético: suspenderlos mientras tenga diarrea o no coma (\"días de enfermedad\") y avisar."],
+      prec: ["Loperamida: solo sin fiebre ni sangre, corto plazo, y avisando."],
+      no: ["Subsalicilato de bismuto si toma aspirina, clopidogrel o anticoagulante.", "Esperar más de 24 h con diarrea sin avisar."],
+      ref: ["tacDiarrea", "ptdm", "kdigo09"] },
+    { id: "vomito", t: "Náusea o vómito", proto: ["nausea", "cruda"],
+      si: ["Sorbos de suero oral.", "Si vomita la dosis del inmunosupresor o no la puede tomar: AVISAR de inmediato (riesgo de rechazo y de niveles bajos)."],
+      prec: ["Ondansetrón (QT con tacrolimus): dosis baja, corto plazo.", "Metoclopramida ≤5 días (puede subir ciclosporina/tacrolimus)."],
+      no: ["Domperidona junto con otros fármacos que alargan el QT.", "Perder más de una dosis del inmunosupresor sin avisar."],
+      ref: ["ficha", "kdigo09"] },
+    { id: "estomago", t: "Agruras o gastritis", proto: ["agruras", "gases"],
+      si: ["Pantoprazol (menos interacciones que omeprazol).", "Famotidina con dosis ajustada a la TFG."],
+      prec: ["Antiácidos de aluminio/magnesio: separar 2 h del micofenolato; el magnesio se acumula con TFG baja."],
+      no: ["Omeprazol/esomeprazol si toma clopidogrel (y pueden subir el tacrolimus).", "Bicarbonato de sodio casero en exceso (sodio y presión)."],
+      ref: ["ppi", "ppiMpa", "ficha"] },
+    { id: "estrenimiento", t: "Estreñimiento", proto: ["estrenimiento", "hemorroides"],
+      si: ["Fibra, agua (si no tiene restricción de líquidos), caminar.", "Polietilenglicol 3350 o senósidos por pocos días."],
+      prec: ["Psyllium: separar 2 h de los inmunosupresores."],
+      no: ["Enemas de fosfato (Fleet) y laxantes de magnesio: nefropatía por fosfato / hipermagnesemia."],
+      ref: ["kdigo09", "ficha"] },
+    { id: "alergia", t: "Alergia, ronchas, comezón", proto: ["alergia", "ronchas", "picadura", "dermatitis"],
+      si: ["Loratadina o fexofenadina (fexofenadina sin ajuste renal según su etiqueta).", "Hidrocortisona crema por pocos días."],
+      prec: ["Cetirizina: bajar a 5 mg si la TFG es baja."],
+      no: ["Clorfenamina/difenhidramina en adultos mayores (confusión, caídas, retención urinaria)."],
+      ref: ["ficha"] },
+    { id: "piel", t: "Piel: heridas, hongos, lunares", proto: ["hongos", "quemadura", "herpes", "acne"],
+      si: ["Antimicóticos tópicos (clotrimazol, terbinafina crema): sin interacción relevante.", "Protector solar FPS 30+ diario, sombrero, manga larga."],
+      prec: ["Herpes labial: aciclovir crema; si es extenso o recurrente, antiviral oral con dosis renal."],
+      no: ["Fluconazol/itraconazol/ketoconazol orales sin ajustar el inmunosupresor.", "Ignorar una lesión nueva de la piel que sangra, crece o no cierra: el cáncer de piel es el más frecuente en trasplantados."],
+      ref: ["piel", "fluco", "ficha"] },
+    { id: "pies", t: "Pies (diabetes con amputación previa)", proto: [],
+      si: ["Revisarse los pies TODOS los días (espejo o un familiar): grietas, ampollas, cambios de color, calor.", "Revisión de pies por personal de salud cada 1–3 meses (riesgo IWGDF 3: amputación previa).", "Calzado terapéutico/a la medida y plantillas indicadas; nunca descalzo, ni en casa.", "Uñas rectas; secar entre los dedos; crema hidratante (no entre los dedos)."],
+      prec: ["Medir la temperatura de la planta en casa (si hay termómetro): diferencia >2 °C entre pies 2 días seguidos = avisar."],
+      no: ["Callicidas, cortar callos o uñas encarnadas en casa.", "Bolsas de agua caliente o pies cerca del calentador (no siente quemaduras).", "Esperar con cualquier herida: en diabético trasplantado se avisa EL MISMO DÍA."],
+      ref: ["iwgdf"] },
+    { id: "infeccion", t: "Antibióticos (si el Dr. decide indicar uno)", proto: ["orina", "oido", "flujo"],
+      si: ["Betalactámicos (amoxicilina, amoxi-clavulánico, cefalexina, cefuroxima): sin interacción con CNI; ajustar a TFG.", "Infección urinaria: fosfomicina; nitrofurantoína solo si TFG ≥30. Tomar urocultivo antes (en trasplantado una IVU puede ser pielonefritis del injerto).", "Azitromicina si se necesita macrólido (mucha menos interacción que claritromicina; vigilar QT)."],
+      prec: ["Quinolonas: QT con tacrolimus y tendinitis con esteroide.", "TMP-SMX: sube potasio y creatinina (si ya lo toma como profilaxis, no duplicar).", "Metronidazol: puede subir el nivel del CNI; curso corto."],
+      no: ["Claritromicina/eritromicina, rifampicina, azoles orales sin el equipo de trasplante.", "Aminoglucósidos salvo hospitalización."],
+      ref: ["ficha", "kdigo09"] }
+  ];
+
+  // ───────── Cuidados de largo plazo (se muestran según el perfil) ─────────
+  const CUIDADOS = [
+    { id: "labs", t: "Laboratorios de control", si: "trasplante", txt: "Creatinina, potasio, BH y nivel del inmunosupresor según su centro (KDIGO 2009 sugiere creatinina cada 2–3 meses después del primer año), proteínas en orina al año, glucosa/HbA1c, lípidos al año. Cualquier medicamento nuevo que interactúe → nivel en 3–7 días.", ref: ["kdigo09"] },
+    { id: "pa", t: "Presión arterial", si: "trasplante", txt: "Meta de sistólica <130 y diastólica <80 en receptores de trasplante (KDIGO 2021). Primera línea: calcioantagonista dihidropiridínico o ARA-II/IECA; vigilar potasio y creatinina con IECA/ARA.", ref: ["kdigoBP"] },
+    { id: "dm", t: "Diabetes", si: "dm", txt: "Meta de HbA1c individualizada (en general ~7%, más laxa si hay hipoglucemias o es frágil). Insulina: la opción más segura en descompensación. Metformina si TFG ≥30. iDPP-4 (linagliptina sin ajuste renal) seguros. iSGLT2 y arGLP-1: datos observacionales y metaanálisis favorables en trasplante renal (2024–2025) y un ensayo pequeño mecanístico; el consenso PTDM 2024 los acepta con injerto estable, pero NO hay ensayos grandes de desenlaces: decisión con su nefrólogo. Suspender iSGLT2 en \"días de enfermedad\".", ref: ["ptdm", "sglt2", "ptdmRev"] },
+    { id: "cv", t: "Corazón (antecedente de infarto)", si: "cardio", txt: "Prevención secundaria: aspirina a dosis baja, estatina compatible con su inmunosupresor (con ciclosporina: pravastatina/fluvastatina o atorvastatina ≤10 mg / rosuvastatina ≤5 mg), betabloqueador y control de PA. Nada de AINEs ni descongestionantes. Dolor de pecho → urgencias.", ref: ["kdigoLip", "estatCsa", "kdigo09"] },
+    { id: "piel", t: "Piel", si: "trasplante", txt: "Revisión completa de piel por dermatología: al menos cada año (más seguido si ya tuvo cáncer de piel; hombres ≥50 años son de alto riesgo). Protector solar diario. La nicotinamida NO mostró beneficio en trasplantados (ONTRANS 2023).", ref: ["piel", "nicot"] },
+    { id: "vac", t: "Vacunas", si: "trasplante", txt: "SÍ (inactivadas/recombinantes): influenza cada año, COVID-19 según calendario vigente, neumococo (PCV20 o PCV21), herpes zóster recombinante (Shingrix, 2 dosis, ≥19 años inmunosuprimidos), hepatitis B si no es inmune, Td/Tdpa, VSR (≥60 con riesgo). NO: vacunas de virus vivos (SRP, varicela, Zostavax, fiebre amarilla, dengue Qdenga, influenza nasal). Los convivientes SÍ pueden vacunarse con casi todas (incluida influenza).", ref: ["vac", "rzv"] },
+    { id: "pies", t: "Pies", si: "pie", txt: "Riesgo IWGDF 3 (amputación previa): revisión de pies por profesional cada 1–3 meses, calzado terapéutico, autoexploración diaria, nunca descalzo y atención el mismo día ante cualquier herida.", ref: ["iwgdf"] },
+    { id: "vida", t: "Vida segura con inmunosupresión", si: "trasplante", txt: "Lavado de manos; no carnes, huevos ni mariscos crudos o poco cocidos; no lácteos sin pasteurizar (quesos frescos de dudosa procedencia); lavar frutas y verduras; agua purificada; guantes para jardinería y para limpiar arenero o jaulas; evitar contacto con enfermos.", ref: ["safe"] },
+    { id: "adher", t: "Tomas del inmunosupresor", si: "trasplante", txt: "Siempre a la misma hora (tacrolimus cada 12 h, o una vez al día si es de liberación prolongada), igual respecto a los alimentos. Nunca suspender ni duplicar sin indicación. Si vomita la dosis o la olvida más de unas horas: avisar.", ref: ["kdigo09", "ficha"] }
+  ];
+
+  const HORARIOS = ["Al despertar", "Desayuno", "Comida", "Cena", "Al dormir"];
+  return { R, F, BYID, I, interacciones, detectar, GUIA, CUIDADOS, HORARIOS };
+})();

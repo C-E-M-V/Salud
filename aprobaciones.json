@@ -1,0 +1,475 @@
+{
+ "version": 1,
+ "actualizado": "2026-12-11T01:59:08.935Z",
+ "datos": "2026-12-11b",
+ "whatsapp": "",
+ "protocolos": {
+  "garganta": {
+   "medsDesactivados": [],
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "cb5b027cea46",
+   "fecha": "2026-12-11T00:57:44.791Z"
+  },
+  "resfriado": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "bc898a27a4a1",
+   "fecha": "2026-12-11T01:54:35.633Z"
+  },
+  "tos": {
+   "estado": "aprobado",
+   "hash": "1acc5955879f",
+   "fecha": "2026-12-11T01:54:42.044Z",
+   "revisado": true
+  },
+  "fiebre": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "7d93fe50b0b2",
+   "fecha": "2026-12-11T01:54:47.603Z"
+  },
+  "cefalea": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "6dfb18ce7f50",
+   "fecha": "2026-12-11T01:01:55.345Z"
+  },
+  "cuerpo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "b5c4831f608f",
+   "fecha": "2026-12-11T01:54:56.968Z"
+  },
+  "lumbalgia": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ac714b83d498",
+   "fecha": "2026-12-11T01:03:38.330Z"
+  },
+  "diarrea": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "bb0ba1220c85",
+   "fecha": "2026-12-11T01:55:05.891Z"
+  },
+  "nausea": {
+   "nota": "vomitos favor de avisarme a mi para ver el origen.",
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "4cd70472ca67",
+   "fecha": "2026-12-11T01:55:11.768Z"
+  },
+  "agruras": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "b255f93166e5",
+   "fecha": "2026-12-11T01:55:19.123Z"
+  },
+  "estrenimiento": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "6e9b6af04464",
+   "fecha": "2026-12-11T01:57:15.489Z"
+  },
+  "colico": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "80db1c73f9b4",
+   "fecha": "2026-12-11T01:57:26.414Z"
+  },
+  "alergia": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "6f38a92cf95b",
+   "fecha": "2026-12-11T01:57:39.454Z"
+  },
+  "ronchas": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "8991f4b4a583",
+   "fecha": "2026-12-11T01:57:45.840Z"
+  },
+  "dismenorrea": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "78f5a2177aa2",
+   "fecha": "2026-12-11T01:57:53.077Z"
+  },
+  "cruda": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "10929e601120",
+   "fecha": "2026-12-11T01:58:00.048Z"
+  },
+  "ivrs": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "68cb9076bbb8",
+   "fecha": "2026-12-11T01:58:15.261Z"
+  },
+  "sinusitis": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "0cbe0c94fe7b",
+   "fecha": "2026-12-11T01:58:25.353Z"
+  },
+  "ronquera": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "edff0621f877",
+   "fecha": "2026-12-11T01:16:20.252Z"
+  },
+  "cerumen": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "7c03975d01a6",
+   "fecha": "2026-12-11T01:58:29.758Z"
+  },
+  "nariz": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "1013611fd63f",
+   "fecha": "2026-12-11T01:58:34.669Z"
+  },
+  "aftas": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "0519b98e175b",
+   "fecha": "2026-12-11T01:21:45.535Z"
+  },
+  "herpes": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "b451cbf81a1a",
+   "fecha": "2026-12-11T01:22:27.509Z"
+  },
+  "hemorroides": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "fd12d5e87108",
+   "fecha": "2026-12-11T01:58:40.509Z"
+  },
+  "gases": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "832d92d06291",
+   "fecha": "2026-12-11T01:58:44.317Z"
+  },
+  "cuello": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "9f86add6604c",
+   "fecha": "2026-12-11T01:23:09.667Z"
+  },
+  "tobillo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ab7e416c9d93",
+   "fecha": "2026-12-11T01:23:35.820Z"
+  },
+  "orzuelo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "446cb4504fa2",
+   "fecha": "2026-12-11T01:58:49.252Z"
+  },
+  "picadura": {
+   "estado": "aprobado",
+   "hash": "01288a511477",
+   "fecha": "2026-12-11T01:58:56.099Z",
+   "revisado": true
+  },
+  "quemadura": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "405edfc737ee",
+   "fecha": "2026-12-11T01:26:36.483Z"
+  },
+  "dermatitis": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "5d893934e912",
+   "fecha": "2026-12-11T01:26:57.808Z"
+  },
+  "hongos": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "a054fc228835",
+   "fecha": "2026-12-11T01:27:05.500Z"
+  },
+  "acne": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "9a3c1e2959f7",
+   "fecha": "2026-12-11T01:59:03.858Z"
+  },
+  "insomnio": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "7e8d6adfcffe",
+   "fecha": "2026-12-11T01:28:44.791Z"
+  },
+  "cinetosis": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "d7f193b3128c",
+   "fecha": "2026-12-11T01:56:35.366Z"
+  },
+  "desmayo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "776f0b5718a2",
+   "fecha": "2026-12-11T01:55:33.392Z"
+  },
+  "neuro": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "55185e10fa08",
+   "fecha": "2026-12-11T01:55:38.826Z"
+  },
+  "disnea": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "64ee69afa730",
+   "fecha": "2026-12-11T01:55:43.810Z"
+  },
+  "pecho": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "2f106a07526a",
+   "fecha": "2026-12-11T01:55:49.594Z",
+   "nota": "podria ser ansiedad tambien."
+  },
+  "otro": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ba928fd4ab75",
+   "fecha": "2026-12-11T01:55:59.940Z"
+  },
+  "herida": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "5cc075c4d0c1",
+   "fecha": "2026-12-11T01:56:27.075Z"
+  },
+  "zoster": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "83c5f71dd0cd",
+   "fecha": "2026-12-11T01:56:40.244Z"
+  },
+  "flujo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "0cc03b8161dd",
+   "fecha": "2026-12-11T01:56:43.875Z"
+  },
+  "oido": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ea366c635a08",
+   "fecha": "2026-12-11T01:56:50.152Z"
+  },
+  "orina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "82574e583141",
+   "fecha": "2026-12-11T01:56:53.804Z"
+  },
+  "ojo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "c2a6f3b44693",
+   "fecha": "2026-12-11T01:56:57.677Z"
+  },
+  "mareo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "6f437bc4d46e",
+   "fecha": "2026-12-11T01:57:03.807Z"
+  }
+ },
+ "medicamentos": {
+  "paracetamol": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "f8360e22e8af",
+   "fecha": "2026-12-11T01:32:22.879Z"
+  },
+  "ibuprofeno": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "040c50559f86",
+   "fecha": "2026-12-11T01:32:52.000Z"
+  },
+  "naproxeno": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "7eba7cf79224",
+   "fecha": "2026-12-11T01:33:00.458Z"
+  },
+  "loratadina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "99ffed069d2f",
+   "fecha": "2026-12-11T01:33:13.588Z"
+  },
+  "cetirizina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "00c0a9179b9b",
+   "fecha": "2026-12-11T01:33:33.759Z"
+  },
+  "butilhioscina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "afd996c4f133",
+   "fecha": "2026-12-11T01:33:40.672Z"
+  },
+  "bismuto": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "49f7710155a6",
+   "fecha": "2026-12-11T01:33:46.167Z"
+  },
+  "antiacido": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "af12b62b865a",
+   "fecha": "2026-12-11T01:33:52.483Z"
+  },
+  "omeprazol": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ce1581783a2d",
+   "fecha": "2026-12-11T01:33:57.811Z"
+  },
+  "alkaseltzer": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "739251a487e3",
+   "fecha": "2026-12-11T01:34:03.440Z"
+  },
+  "simeticona": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "a89cfd4e874d",
+   "fecha": "2026-12-11T01:34:07.794Z"
+  },
+  "dimenhidrinato": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "6756298d05b6",
+   "fecha": "2026-12-11T01:34:20.731Z"
+  },
+  "hidrocortisona": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ef59058a1dfe",
+   "fecha": "2026-12-11T01:34:35.782Z"
+  },
+  "clotrimazol": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "b22ba225f078",
+   "fecha": "2026-12-11T01:34:47.781Z"
+  },
+  "terbinafina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "04e4faa4d30d",
+   "fecha": "2026-12-11T01:34:52.092Z"
+  },
+  "benzoilo": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "e44b14e67621",
+   "fecha": "2026-12-11T01:34:57.519Z"
+  },
+  "aciclovir_crema": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "4a3bbd7d09bb",
+   "fecha": "2026-12-11T01:35:08.222Z"
+  },
+  "oximetazolina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "65799cff6059",
+   "fecha": "2026-12-11T01:35:14.467Z"
+  },
+  "diclofenaco_gel": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "7c4a5442990b",
+   "fecha": "2026-12-11T01:35:18.387Z"
+  },
+  "benzocaina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "c726b50ec545",
+   "fecha": "2026-12-11T01:35:21.966Z"
+  },
+  "melatonina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "f9bdf9e8222a",
+   "fecha": "2026-12-11T01:35:26.994Z"
+  },
+  "loperamida": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "ec1886b47451",
+   "fecha": "2026-12-11T01:35:52.992Z"
+  },
+  "benzonatato": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "c411d5242c13",
+   "fecha": "2026-12-11T01:35:56.736Z"
+  },
+  "sro": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "c4ad332a412f",
+   "fecha": "2026-12-11T01:36:01.277Z"
+  },
+  "psyllium": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "582950682e8e",
+   "fecha": "2026-12-11T01:36:04.896Z"
+  },
+  "senosidos": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "0da1a95ba44d",
+   "fecha": "2026-12-11T01:36:08.379Z"
+  },
+  "fexofenadina": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "bedbbe9ed657",
+   "fecha": "2026-12-11T01:53:36.366Z"
+  },
+  "mometasona_nasal": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "f25356d09209",
+   "fecha": "2026-12-11T01:53:42.307Z"
+  },
+  "lavado_nasal": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "2a821795d0ae",
+   "fecha": "2026-12-11T01:53:49.568Z"
+  },
+  "clonixinato": {
+   "revisado": true,
+   "estado": "aprobado",
+   "hash": "f788a90047d9",
+   "fecha": "2026-12-11T01:53:58.994Z"
+  }
+ }
+}
